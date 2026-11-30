@@ -4,30 +4,27 @@ using Unity.VisualScripting;
 using UnityEngine;
 
 
-//“G‚ÌƒŒ[ƒ“‚Ì•\¦‚ğXV‚·‚éƒNƒ‰ƒXB
+//æ•µã®ãƒ¬ãƒ¼ãƒ³ã®è¡¨ç¤ºã‚’æ›´æ–°ã™ã‚‹ã‚¯ãƒ©ã‚¹ã€‚
 public class EnemyLaneView : MonoBehaviour
 {
-    [Header("ƒJ[ƒh(”CˆÓ)")]
-    [Tooltip("“GƒJ[ƒh‚ÌƒvƒŒƒnƒuB‹ó‚È‚çA“G‚Ìƒ‚ƒfƒ‹‚¾‚¯‚ğ’u‚­B")]
+    [Header("ã‚«ãƒ¼ãƒ‰(ä»»æ„)")]
+    [Tooltip("æ•µã‚«ãƒ¼ãƒ‰ã®ãƒ—ãƒ¬ãƒãƒ–ã€‚ç©ºãªã‚‰ã€æ•µã®ãƒ¢ãƒ‡ãƒ«ã ã‘ã‚’ç½®ãã€‚")]
     [SerializeField] private EnemyCardView cardPrefab;
 
-    [Header("ƒ}ƒX‚ÌˆÊ’u")]
-    [Tooltip("ƒ}ƒX(1~5)‚Ì’u‚«êŠ")]
+    [Header("ãƒã‚¹ã®ä½ç½®")]
+    [Tooltip("ãƒã‚¹(1~5)ã®ç½®ãå ´æ‰€")]
     [SerializeField] private Transform[] cellAnchors = new Transform[5];
-    [Tooltip("’u‚«êŠ‚ª–¢İ’è‚Ì‚Æ‚«‚ÌAƒ}ƒXŠÔŠu")]
+    [Tooltip("ç½®ãå ´æ‰€ãŒæœªè¨­å®šã®ã¨ãã®ã€ãƒã‚¹é–“éš”")]
     [SerializeField] private float fallbackSpacing = 2.3f;
-    [Tooltip("“G‚ª—×‚Ìƒ}ƒX‚ÖˆÚ“®‚·‚é‘¬‚³")]
+    [Tooltip("æ•µãŒéš£ã®ãƒã‚¹ã¸ç§»å‹•ã™ã‚‹é€Ÿã•")]
     [SerializeField] private float slideSpeed = 8f;
 
-    [Header("“GHPƒo[")]
+    [Header("æ•µHPãƒãƒ¼")]
     [SerializeField] private EnemyHPBarView[] hpBarViews;
 
 
-    [Header("Šm”F—p")]
+    [Header("ç¢ºèªç”¨")]
     [SerializeField] private bool logCards = false;
-
-    [Header("“GHP”’l")]
-    [SerializeField] private EnemyHPText[] hpTextViews;
 
 
     private readonly Dictionary<Enemy, EnemyCardView> cards = new Dictionary<Enemy, EnemyCardView>();
@@ -42,7 +39,7 @@ public class EnemyLaneView : MonoBehaviour
         lane.OnChanged += SyncCards;
         lane.OnIntentChanged += RefreshAll;
 
-        //Start‚Ì‡˜‚É‚æ‚Á‚Ä‚ÍÅ‰‚Ì’Ê’m‚ğæ‚è‚±‚Ú‚·‚©‚à‚µ‚ê‚È‚¢‚Ì‚ÅŒ»óˆÛB
+        //Startã®é †åºã«ã‚ˆã£ã¦ã¯æœ€åˆã®é€šçŸ¥ã‚’å–ã‚Šã“ã¼ã™ã‹ã‚‚ã—ã‚Œãªã„ã®ã§ç¾çŠ¶ç¶­æŒã€‚
         SyncCards();
 
         var director = BattleDirector.Instance;
@@ -70,7 +67,7 @@ public class EnemyLaneView : MonoBehaviour
         }
     }
 
-    //“G‚ğ¡‚Ìƒ}ƒX‚ÌˆÊ’u‚Ö”z’uB
+    //æ•µã‚’ä»Šã®ãƒã‚¹ã®ä½ç½®ã¸é…ç½®ã€‚
     private void Update()
     {
         foreach (var pair in cards)
@@ -82,12 +79,12 @@ public class EnemyLaneView : MonoBehaviour
         }
     }
 
-    //ƒŒ[ƒ“‚Ì“à—e‚É‡‚í‚¹‚ÄAŒ©‚½–Ú‚ğì‚éB
+    //ãƒ¬ãƒ¼ãƒ³ã®å†…å®¹ã«åˆã‚ã›ã¦ã€è¦‹ãŸç›®ã‚’ä½œã‚‹ã€‚
     private void SyncCards()
     {
         var current = lane.GetEnemiesFrontToBack();
 
-        //‚¢‚È‚­‚È‚Á‚½“G‚ÌŒ©‚½–Ú‚ğÁ‚·B
+        //ã„ãªããªã£ãŸæ•µã®è¦‹ãŸç›®ã‚’æ¶ˆã™ã€‚
         var removed = new List<Enemy>();
         foreach (var pair in cards)
         {
@@ -99,7 +96,7 @@ public class EnemyLaneView : MonoBehaviour
             cards.Remove(enemy);
         }
 
-        //V‚µ‚¢“G‚ÌŒ©‚½–Ú‚ğA‚»‚Ìƒ}ƒX‚ÌˆÊ’u‚Éì‚éB
+        //æ–°ã—ã„æ•µã®è¦‹ãŸç›®ã‚’ã€ãã®ãƒã‚¹ã®ä½ç½®ã«ä½œã‚‹ã€‚
         foreach (var enemy in current)
         {
             if (cards.ContainsKey(enemy)) continue;
@@ -111,7 +108,6 @@ public class EnemyLaneView : MonoBehaviour
 
         RefreshAll();
         BindHpBars(current);
-        BindHpTexts(current);
     }
 
     private EnemyCardView CreateCard(Enemy enemy)
@@ -125,7 +121,7 @@ public class EnemyLaneView : MonoBehaviour
         return card;
     }
 
-    //ƒ}ƒX”Ô†‚ÌˆÊ’uB
+    //ãƒã‚¹ç•ªå·ã®ä½ç½®ã€‚
     private Vector3 CellPosition(int cell)
     {
         int index = cell - 1;
@@ -136,7 +132,7 @@ public class EnemyLaneView : MonoBehaviour
         return transform.position + Vector3.right * fallbackSpacing * index;
     }
 
-    //‘SƒJ[ƒh‚Ì•\¦‚ğXV‚·‚éB
+    //å…¨ã‚«ãƒ¼ãƒ‰ã®è¡¨ç¤ºã‚’æ›´æ–°ã™ã‚‹ã€‚
     private void RefreshAll()
     {
         var context = BattleContext.Current;
@@ -152,8 +148,8 @@ public class EnemyLaneView : MonoBehaviour
 
             if (logCards)
             {
-                Debug.Log($"[Card] {pair.Key.Data.EnemyName} ƒ}ƒX{pair.Key.CurrentCell} " +
-                          $"HP {pair.Key.CurrentHp}/{pair.Key.Data.MaxHp}F{preview.Text}");
+                Debug.Log($"[Card] {pair.Key.Data.EnemyName} ãƒã‚¹{pair.Key.CurrentCell} " +
+                          $"HP {pair.Key.CurrentHp}/{pair.Key.Data.MaxHp}ï¼š{preview.Text}");
             }
         }
     }
@@ -169,38 +165,11 @@ public class EnemyLaneView : MonoBehaviour
                 Enemy enemy = enemies[i];
                 hpBarViews[i].SetEnemy(enemy, cards[enemy].transform);
             }
-            else
-            {
-                hpBarViews[i].SetEnemy(null, null);
-            }
-        }
-    }
-
-    // “GHP”’l‚ğ“G‚É“o˜^
-    private void BindHpTexts(List<Enemy> enemies)
-    {
-        for (int i = 0; i < hpTextViews.Length; i++)
-        {
-            if (hpTextViews[i] == null) continue;
-
-            if (i < enemies.Count)
-            {
-                Enemy enemy = enemies[i];
-
-                hpTextViews[i].SetEnemy(
-                    enemy,
-                    cards[enemy].transform
-                );
-            }
-            else
-            {
-                hpTextViews[i].SetEnemy(null, null);
-            }
         }
     }
 
 
-    //Sceneƒrƒ…[‚ÉAƒ}ƒX‚ÌˆÊ’u‚ğ‰Â‹‰»B
+    //Sceneãƒ“ãƒ¥ãƒ¼ã«ã€ãƒã‚¹ã®ä½ç½®ã‚’å¯è¦–åŒ–ã€‚
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.yellow;
@@ -216,7 +185,7 @@ public class EnemyLaneView : MonoBehaviour
         {
             card.SetTrigger("Move");
         }
-        //ˆÚ“®‰‰o‚Ì‘Ò‚¿ŠÔB
+        //ç§»å‹•æ¼”å‡ºã®å¾…ã¡æ™‚é–“ã€‚
         yield return BattleDirector.Instance.Wait(0.45f);
     }
 
@@ -228,7 +197,7 @@ public class EnemyLaneView : MonoBehaviour
             card.SetTrigger(trigger);
         }
 
-        //UŒ‚‰‰o‚Ì‘Ò‚¿ŠÔB
+        //æ”»æ’ƒæ¼”å‡ºã®å¾…ã¡æ™‚é–“ã€‚
         yield return BattleDirector.Instance.Wait(0.5f);
     }
 
