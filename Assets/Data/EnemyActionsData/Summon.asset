@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b539bca9a392234eaa6510483c52e34, type: 3}
   m_Name: Summon
   m_EditorClassIdentifier: Assembly-CSharp::SummonAction
-  summonTarget: {fileID: 0}
+  summonTarget: {fileID: 11400000, guid: 355f2233b7fdcf7469854c5f6ba7b5da, type: 2}

@@ -2664,9 +2664,6 @@ MonoBehaviour:
   - {fileID: 1684936248}
   - {fileID: 585212626}
   logCards: 1
-  hpTextViews:
-  - {fileID: 712588339}
-  - {fileID: 110819277}
 --- !u!4 &2111475246
 Transform:
   m_ObjectHideFlags: 0
