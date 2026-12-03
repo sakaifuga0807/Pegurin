@@ -1,6 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 /*
@@ -26,7 +24,7 @@ public class DamageCalculator
      * pegBaseDamage:ペグの基礎ダメージ(スパイク適用後の値を呼ぶ側が渡す)。
      * orbPower:当てたオーブの威力。
      */
-    public void AddPegHit(int pegBaseDamage,int orbPower)
+    public void AddPegHit(int pegBaseDamage, int orbPower)
     {
         float orbRatio = (float)orbPower / GameConstants.OrbPowerBase;
         accumulatedDamage += pegBaseDamage * orbRatio;

@@ -67,5 +67,12 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Pegurin.slnx"
+    "dotnet.defaultSolution": "Pegurin.slnx",
+    "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": false,
+    "omnisharp.enableImportCompletion": false,
+    "[csharp]": {
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    }
 }

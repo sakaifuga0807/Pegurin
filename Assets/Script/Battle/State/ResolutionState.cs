@@ -1,6 +1,4 @@
 using System.Collections;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 
 //ダメージ確定:弾が落ちた、ダメージの確定、手前の敵にヒット、撃破、クリア判定、敵のターンへ。
@@ -28,6 +26,14 @@ public class ResolutionState : IBattleState
         yield return director.Play(Beat.DamageTally,
         new DamageTallyBeat(calculator.AccumulatedDamage, calculator.Multiplier, totalDamage));
         if (stateMachine.CurrentState != this) yield break;
+
+        //プレイヤーの攻撃。届くまで待つ。ダメージはまだ与えない。
+        var order = lane.GetEnemiesFrontToBack();
+        if (order.Count > 0 && totalDamage > 0)
+        {
+            yield return director.Play(Beat.PlayerAttack, new HitEnemyBeat(order[0], totalDamage, false));
+            if (stateMachine.CurrentState != this) yield break;
+        }
 
         //一番手前の敵一体だけに与える。
         Enemy target = lane.ApplyDamageToFront(totalDamage);

@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -130,6 +129,17 @@ public class EnemyLaneView : MonoBehaviour
             return cellAnchors[index].position;
         }
         return transform.position + Vector3.right * fallbackSpacing * index;
+    }
+
+    public bool TryGetCardPosition(Enemy enemy, out Vector3 position)
+    {
+        if (enemy != null && cards.TryGetValue(enemy, out var card) && card != null)
+        {
+            position = card.transform.position;
+            return true;
+        }
+        position = default;
+        return false;
     }
 
     //全カードの表示を更新する。

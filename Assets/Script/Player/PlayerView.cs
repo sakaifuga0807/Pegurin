@@ -3,33 +3,55 @@ using UnityEngine;
 using Spine.Unity;
 
 
-//�v���C���[�i�i�C�g�j�̌����ځBSpine��SkeletonAnimation�𑀍삷��B
+//プレイヤー（ナイト）の見た目。SpineのSkeletonAnimationを操作する。
 public class PlayerView : MonoBehaviour
 {
-    [Header("�Ȃ�����(��Ȃ�BattleContext������)")]
+    [Header("つなぐもの(空ならBattleContextから取る)")]
     [SerializeField] private Player player;
     [SerializeField] private BattleStateMachine stateMachine;
     [SerializeField] private RunManager runManager;
-    [Tooltip("��Ȃ�A���̃I�u�W�F�N�g��SkeletonAnimation���g��")]
+    [Tooltip("空なら、このオブジェクトのSkeletonAnimationを使う")]
     [SerializeField] private SkeletonAnimation skeletonAnimation;
 
-    [Header("Spine�̃A�j���[�V������")]
+    [Header("Spineのアニメーション名")]
     [SerializeField] private string idleAnimation = "idle";
     [SerializeField] private string attackAnimation = "jump2";
     [SerializeField] private string hitAnimation = "down";
     [SerializeField] private string dieAnimation = "die2";
     [SerializeField] private string victoryAnimation = "jump";
 
-    [Header("�����̐ݒ�")]
-    [Tooltip("�U���E�_���[�W�̓����̌�ɑҋ@��Ԃɖ߂�܂ł̕b��")]
+    [Header("動きの設定")]
+    [Tooltip("攻撃・ダメージの動きの後に待機状態に戻るまでの秒数")]
     [SerializeField] private float returnToIdleSeconds = 0.5f;
 
-    [Header("�m�F�p")]
+    [Tooltip("攻撃の動きを見せてから、ダメージを与えるまでの待ち時間")]
+    [SerializeField] private float impactDelaySeconds = 0.3f;
+
+    [Header("飛び道具")]
+    [Tooltip("飛ばすプレハブ。空なら飛ばさず待ち時間だけ")]
+    [SerializeField] private GameObject projectilePrefab;
+    [Tooltip("出す位置。空ならプレイヤーの位置の少し下")]
+    [SerializeField] private Transform projectileOrigin;
+    [SerializeField] private Vector3 originOffset = new Vector3(0f, 0.5f, 0f);
+    [Tooltip("敵のカードの原点からの狙う位置のずれ。胴体の高さに合わせる")]
+    [SerializeField] private Vector3 targetOffset = new Vector3(0f, 0.5f, 0f);
+    [Tooltip("回転が始まってから、飛び道具を出すまでの秒数")]
+    [SerializeField] private float launchDelaySeconds = 0.15f;
+    [Tooltip("飛ぶ時間")]
+    [SerializeField] private float flightSeconds = 0.5f;
+    [Tooltip("届いてから消すまでの秒数")]
+    [SerializeField] private float destroyAfterArriveSeconds = 0.5f;
+    [Tooltip("空なら、シーンから探す")]
+    [SerializeField] private EnemyLaneView enemyLaneView;
+
+    [Header("確認用")]
     [SerializeField] private bool logStates = false;
 
     private int lastHp = -1;
     private bool dead;
     private Coroutine returnRoutine;
+
+    private GameObject activeProjectile;
 
     private void Awake()
     {
@@ -46,14 +68,21 @@ public class PlayerView : MonoBehaviour
             if (runManager == null) runManager = context.RunManager;
         }
 
+        if (enemyLaneView == null)
+        {
+            enemyLaneView = FindFirstObjectByType<EnemyLaneView>();
+        }
+
         if (skeletonAnimation == null)
         {
-            Debug.LogWarning("PlayerView:SkeletonAnimation���Ȃ��ł��B");
+            Debug.LogWarning("PlayerView:SkeletonAnimationがないです。");
             return;
         }
 
         if (player != null) { player.OnHpChanged += OnHpChanged; player.OnDied += OnDied; }
-        if (stateMachine != null) stateMachine.Launched += OnLaunched;
+        var director = BattleDirector.Instance;
+        director.Register(Beat.PlayerAttack, OnPlayerAttackBeat);
+        director.Cancelled += OnDirectorCancelled;
         if (runManager != null)
         {
             runManager.OnRunStarted += OnReset;
@@ -66,7 +95,13 @@ public class PlayerView : MonoBehaviour
     private void OnDestroy()
     {
         if (player != null) { player.OnHpChanged -= OnHpChanged; player.OnDied -= OnDied; }
-        if (stateMachine != null) stateMachine.Launched -= OnLaunched;
+        var director = BattleDirector.Existing;
+        if (director != null)
+        {
+            director.Unregister(Beat.PlayerAttack, OnPlayerAttackBeat);
+            director.Cancelled -= OnDirectorCancelled;
+        }
+
         if (runManager != null)
         {
             runManager.OnRunStarted -= OnReset;
@@ -75,7 +110,7 @@ public class PlayerView : MonoBehaviour
         }
     }
 
-    //HP�����������B
+    //HPが減った時。
     private void OnHpChanged(int current, int max)
     {
         int previous = lastHp;
@@ -93,7 +128,69 @@ public class PlayerView : MonoBehaviour
         PlayLoop(dieAnimation);
     }
 
-    private void OnLaunched() { PlayOneShot(attackAnimation); }
+    //プレイヤーの攻撃の節目。動きを再生して、飛び道具が手前の敵へ届くまで待つ。
+    private IEnumerator OnPlayerAttackBeat(object data)
+    {
+        PlayOneShot(attackAnimation);
+
+        var director = BattleDirector.Instance;
+        int generation = director.Generation;
+
+        //飛び道具がない、または狙う先が取れないときは、待つだけ。
+        Vector3 targetPos = default;
+        bool canFly = projectilePrefab != null
+        && data is HitEnemyBeat beat
+        && enemyLaneView != null
+        && enemyLaneView.TryGetCardPosition(beat.Target, out targetPos);
+        if (!canFly)
+        {
+            yield return director.Wait(impactDelaySeconds);
+            yield break;
+        }
+
+        //回転が始まってから、少し待って出す。
+        yield return director.Wait(launchDelaySeconds);
+        if (director.Generation != generation) yield break;
+
+        Vector3 start = projectileOrigin != null
+        ? projectileOrigin.position
+        : transform.position + originOffset;
+        Vector3 end = targetPos + targetOffset;
+
+        //敵の方向を向けて出す。
+        Vector3 direction = end - start;
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        var instance = Instantiate(projectilePrefab, start, Quaternion.Euler(0f, 0f, angle));
+        activeProjectile = instance;
+
+        //届くまで飛ばす。
+        float elapsed = 0f;
+        while (elapsed < flightSeconds)
+        {
+            if (instance == null) yield break;
+            elapsed += Time.deltaTime;
+            instance.transform.position = Vector3.Lerp(start, end, Mathf.Clamp01(elapsed / flightSeconds));
+            yield return null;
+        }
+
+        //届いたら、少し後に消す。ここで節目が終わり、敵にダメージが入る。
+        if (instance != null)
+        {
+            instance.transform.position = end;
+            Destroy(instance, destroyAfterArriveSeconds);
+        }
+        activeProjectile = null;
+    }
+
+    //やり直し、タイトルへ戻るなどで演出が止められたときに、飛んでいる最中のものを消す。
+    private void OnDirectorCancelled()
+    {
+        if (activeProjectile != null)
+        {
+            Destroy(activeProjectile);
+        }
+        activeProjectile = null;
+    }
 
     private void OnCleared()
     {
@@ -101,7 +198,7 @@ public class PlayerView : MonoBehaviour
         PlayLoop(victoryAnimation);
     }
 
-    //�����J�n�A�^�C�g���֖߂������ɑҋ@��Ԃɖ߂��B
+    //ラン開始、タイトルへ戻った時に待機状態に戻す。
     private void OnReset()
     {
         dead = false;
@@ -110,7 +207,7 @@ public class PlayerView : MonoBehaviour
         PlayLoop(idleAnimation);
     }
 
-    //��񂾂��Đ����āA����������ҋ@��Ԃɖ߂��B
+    //一回だけ再生して、少ししたら待機状態に戻す。
     private void PlayOneShot(string animName)
     {
         if (dead || string.IsNullOrEmpty(animName)) return;
@@ -120,7 +217,7 @@ public class PlayerView : MonoBehaviour
         returnRoutine = StartCoroutine(ReturnToIdleRoutine());
     }
 
-    //�ҋ@�ɖ߂�Ȃ������i�ҋ@�A����A�����j�B
+    //待機に戻らない動き（待機、やられ、勝利）。
     private void PlayLoop(string animName)
     {
         if (string.IsNullOrEmpty(animName)) return;
@@ -143,7 +240,7 @@ public class PlayerView : MonoBehaviour
         }
     }
 
-    //Animator�̏�Ԃ��A���O�ōĐ�����B
+    //Animatorの状態を、名前で再生する。
     private void PlayAnimation(string animName, bool loop)
     {
         if (skeletonAnimation == null || string.IsNullOrEmpty(animName)) return;
@@ -152,10 +249,10 @@ public class PlayerView : MonoBehaviour
         if (logStates) Debug.Log($"[Player Animation]{animName}(Loop:{loop})");
     }
 
-    //�m�F�p�B
-    [ContextMenu("�e�X�g:�ҋ@")] private void TestIdle() { dead = false; PlayLoop(idleAnimation); }
-    [ContextMenu("�e�X�g:�U��")] private void TestAttack() { PlayOneShot(attackAnimation); }
-    [ContextMenu("�e�X�g:�_���[�W")] private void TestHit() { PlayOneShot(hitAnimation); }
-    [ContextMenu("�e�X�g:����")] private void TesDie() { OnDied(); }
-    [ContextMenu("�e�X�g:����")] private void TestVictory() { OnCleared(); }
+    //確認用。
+    [ContextMenu("テスト:待機")] private void TestIdle() { dead = false; PlayLoop(idleAnimation); }
+    [ContextMenu("テスト:攻撃")] private void TestAttack() { PlayOneShot(attackAnimation); }
+    [ContextMenu("テスト:ダメージ")] private void TestHit() { PlayOneShot(hitAnimation); }
+    [ContextMenu("テスト:やられ")] private void TesDie() { OnDied(); }
+    [ContextMenu("テスト:勝利")] private void TestVictory() { OnCleared(); }
 }

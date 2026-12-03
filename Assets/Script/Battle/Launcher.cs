@@ -49,7 +49,7 @@ public class Launcher : MonoBehaviour
         OrbTracker.Prune();
 
         //詰まった玉の救済。
-        if(OrbTracker.Count>0&&Time.time-launchTime>maxFlightSeconds)
+        if (OrbTracker.Count > 0 && Time.time - launchTime > maxFlightSeconds)
         {
             Debug.LogWarning("[Launcher]玉が落ちないので、強制定期に落ちたことにします。");
             OrbTracker.ForceLandAll();
@@ -61,13 +61,13 @@ public class Launcher : MonoBehaviour
         DrawTrajectory(current);
 
         //クリックしたときだけ、発射できるかを調べる。
-        if(Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(0))
         {
-            if(current!=null&&!GameSpeed.Paused&&!InputGuard.IsBlocked)
+            if (current != null && !GameSpeed.Paused && !InputGuard.IsBlocked)
             {
                 FireOrb(current);
             }
-            else if(logBlockedClick)
+            else if (logBlockedClick)
             {
                 Debug.Log($"[Launcher] 発射できません：状態={StateName()}、撃てる玉={(current != null)}、" +
                           $"ポーズ={GameSpeed.Paused}、止めているもの={InputGuard.DescribeBlocker()}");
@@ -122,9 +122,9 @@ public class Launcher : MonoBehaviour
         }
 
         //引いた玉が変わったら作り直す。
-        if (previewOrb != null && previewData!= data) DestroyPreview();
+        if (previewOrb != null && previewData != data) DestroyPreview();
 
-        if(previewOrb==null)
+        if (previewOrb == null)
         {
             GameObject prefab = PrefabFor(data);
             if (prefab == null || firePoint == null) return;
@@ -149,9 +149,9 @@ public class Launcher : MonoBehaviour
         previewData = null;
     }
 
-    private void SetupOrb(GameObject orbObj,OrbData data)
+    private void SetupOrb(GameObject orbObj, OrbData data)
     {
-        Orb orb=orbObj.GetComponent<Orb>();
+        Orb orb = orbObj.GetComponent<Orb>();
         if (orb != null) orb.SetupOrb(data);
     }
 
@@ -159,7 +159,7 @@ public class Launcher : MonoBehaviour
     {
         OrbData orbData = BattleContext.Current.DeckManager.CurrentOrb;
         GameObject prefab = PrefabFor(data);
-        if(prefab==null||firePoint==null)
+        if (prefab == null || firePoint == null)
         {
             Debug.LogWarning("[Launcher]玉のプレハブがありません。OrbData か、Launcher の Orb Prefab に入れてください。");
             return;
@@ -178,7 +178,7 @@ public class Launcher : MonoBehaviour
         launchTime = Time.time;
 
         Rigidbody2D rb = orbObj.GetComponent<Rigidbody2D>();
-        if(rb!=null)
+        if (rb != null)
         {
             rb.simulated = true;
             Collider2D col = orbObj.GetComponent<Collider2D>();
@@ -219,7 +219,7 @@ public class Launcher : MonoBehaviour
         Vector2 position = firePoint.position;
 
         lineRenderer.positionCount = maxTrajectorySteps;
-        for(int i=0;i<maxTrajectorySteps;i++)
+        for (int i = 0; i < maxTrajectorySteps; i++)
         {
             lineRenderer.SetPosition(i, new Vector3(position.x, position.y, 0f));
 

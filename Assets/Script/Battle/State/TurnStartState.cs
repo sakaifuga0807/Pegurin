@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 //ターン開始自にダメージをリセットし、次の玉を引く。
@@ -20,7 +18,7 @@ public class TurnStartState : IBattleState
         if (passiveManager != null) passiveManager.ResetTurn();
 
         //玉を引く。引けなかったらエラーを出す。
-        if(!BattleContext.Current.DeckManager.DrawNextOrb())
+        if (!BattleContext.Current.DeckManager.DrawNextOrb())
         {
             Debug.LogError("玉が引けなかったのでターンを開始できませんでした。InitialDeckを確認してください。");
             return;

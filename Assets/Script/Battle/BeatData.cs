@@ -1,3 +1,4 @@
+
 //節目で渡す情報。演出を作る側は、(HitEnemyBeat)dataのように取り出して使う。
 
 //DamageTally:最終ダメージの確定。

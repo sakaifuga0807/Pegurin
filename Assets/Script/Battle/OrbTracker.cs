@@ -1,7 +1,5 @@
-using JetBrains.Annotations;
 using System;
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
 
 //発射した弾を数える。全ての玉が落ちたら通知をする。
@@ -38,7 +36,7 @@ public static class OrbTracker
     //玉が飛んでいる玉を全部消す。
     public static void DestroyAll()
     {
-        foreach(var orb in flying)
+        foreach (var orb in flying)
         {
             if (orb != null) UnityEngine.Object.Destroy(orb);
         }

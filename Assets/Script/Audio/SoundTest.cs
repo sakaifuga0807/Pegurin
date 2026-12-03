@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -130,7 +129,7 @@ public class SoundTest : MonoBehaviour
         var toggleRect = new Rect(virtualWidth - 160f, 8f, 150f, 32f);
         lastToggleRect = toggleRect;
         lastScale = scale;
-        if (GUI.Button(toggleRect,open?"閉じる":"サウンドテスト",buttonStyle))
+        if (GUI.Button(toggleRect, open ? "閉じる" : "サウンドテスト", buttonStyle))
         {
             pendingToggleOpen = true;
         }

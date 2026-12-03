@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,7 +9,7 @@ public class DeckManager : MonoBehaviour
     [SerializeField] private List<OrbData> initialDeck = new List<OrbData>();
 
     //所持デッキ。
-    private List<OrbData> runDeck=new List<OrbData>();
+    private List<OrbData> runDeck = new List<OrbData>();
     private List<OrbData> drawPile = new List<OrbData>();
     private List<OrbData> discardPile = new List<OrbData>();
 
@@ -51,9 +50,9 @@ public class DeckManager : MonoBehaviour
     //次のオーブを一つドローする。ドローできなければfalseを返す。
     public bool DrawNextOrb()
     {
-        if(drawPile.Count==0)
+        if (drawPile.Count == 0)
         {
-            if(discardPile.Count==0)
+            if (discardPile.Count == 0)
             {
                 Debug.LogWarning("デッキに弾がないです。");
                 return false;
