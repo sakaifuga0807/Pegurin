@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 /*
@@ -8,7 +6,7 @@ using UnityEngine;
  *このクラスはUnityのイベントや画面を知らない。敵の状態を管理するだけ。
  */
 
-public class  Enemy
+public class Enemy
 {
     //敵の種類ごとのデータ。
     public EnemyData Data { get; }
@@ -22,7 +20,7 @@ public class  Enemy
     public bool IsInRange => CurrentCell <= Data.Range;
 
     //通常の敵はdata.StartCell、召喚された敵は召喚時の空きマスを渡す。
-    public Enemy(EnemyData data,int startCell)
+    public Enemy(EnemyData data, int startCell)
     {
         Data = data;
         CurrentHp = data.MaxHp;
@@ -69,7 +67,7 @@ public class  Enemy
 
     //あと何ターンで攻撃できるか(切り上げ)。予告のために使う。移動しない場合は0。
     public int TurnsToRange
-     {
+    {
         get
         {
             if (IsInRange) return 0;

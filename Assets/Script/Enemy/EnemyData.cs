@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -42,7 +41,7 @@ public class EnemyData : ScriptableObject
     public int AttackPower => attackPower;
     public int StartCell => startCell;
     public int MoveSpeed => moveSpeed;
-    public int Range=> range;
+    public int Range => range;
     public IReadOnlyList<EnemyAction> ActionPattern => actionPattern;
     public Sprite Icon => icon;
     public GameObject ModelPrefab => modelPrefab;

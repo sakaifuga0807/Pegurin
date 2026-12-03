@@ -1,10 +1,9 @@
-using Unity.Multiplayer.PlayMode;
 using UnityEngine;
 
 
 //ペグに当たった時のルール。
 public static class PegHitRules
-{ 
+{
     //通常ペグ。
     public static void HitNormal(PegHitContext context)
     {
@@ -12,7 +11,7 @@ public static class PegHitRules
         if (battle == null) return;
 
         int damage = GameConstants.PegBaseDamage;
-        if(battle.PassiveManager!=null)
+        if (battle.PassiveManager != null)
         {
             damage = battle.PassiveManager.ModifyNormalPegDamage(damage);
         }

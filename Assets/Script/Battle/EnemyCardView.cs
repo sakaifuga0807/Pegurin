@@ -1,6 +1,4 @@
-using System.Data;
 using UnityEngine;
-using UnityEngine.VFX;
 
 
 //敵一体ぶんの見た目。プレハブがなくても、敵のモデルを表示できる。

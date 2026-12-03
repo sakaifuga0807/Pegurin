@@ -1,5 +1,3 @@
-using NUnit.Framework.Internal.Commands;
-using UnityEditor;
 using UnityEngine;
 
 //ゲームの速さとポーズを、一か所で持つ。

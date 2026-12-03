@@ -1,4 +1,3 @@
-using UnityEngine;
 
 //—\‚Ìí—ŞB
 public enum EnemyPreviewKind

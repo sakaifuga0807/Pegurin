@@ -1,7 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 
 //戦闘ターン進行を管理するステートマシン。
@@ -50,7 +47,7 @@ public class BattleStateMachine : MonoBehaviour
     //このターンの弾が落ちたとき、玉が全て落ちたかの判定。
     public void OnOrbLanded()
     {
-        if(!(CurrentState is OrbInFlightState)) return;
+        if (!(CurrentState is OrbInFlightState)) return;
 
         ChangeState(new ResolutionState());
         Landed?.Invoke();

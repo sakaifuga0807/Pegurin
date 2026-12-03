@@ -1,6 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 
 //シーン内の主要参照をまとめておくコンテナ。(シングルトンにはせずにシーンに一つだけ)
@@ -26,7 +23,7 @@ public class BattleContext : MonoBehaviour
 
     private void OnDestroy()
     {
-        if(Current==this)
+        if (Current == this)
         {
             Current = null;
         }

@@ -1,13 +1,11 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
-using UnityEditor;
 using UnityEngine;
 
 //演出の役目。ルールのコードはこの名前で、ここで演出を再生して終わるまで待つ。
 public enum Beat
-{ 
+{
     OrbLanded,      //玉が落ちた直後。
     DamageTally,    //最終ダメージの確定。
     HitEnemy,       //手前の敵にダメージ。
@@ -20,9 +18,10 @@ public enum Beat
     EnemyMove,      //敵が移動。
     EnemyAttack,    //敵の攻撃。
     EnemyCharge,    //敵の溜め。
-    EnemySummon,   //敵の召喚。
+    EnemySummon,    //敵の召喚。
     PlayerHit,      //プレイヤーが被ダメージ。
-    GameOver        //ゲームオーバー。
+    GameOver,       //ゲームオーバー。
+    PlayerAttack    //プレイヤーの攻撃。
 }
 
 /*
@@ -62,7 +61,7 @@ public class BattleDirector : MonoBehaviour
     [Min(0.1f)]
     [SerializeField] private float maxBeatSeconds = 8f;
     [Tooltip("確認用:節目を再生するたびにConsoleに出す")]
-    [SerializeField] private bool logBeats=false;
+    [SerializeField] private bool logBeats = false;
 
     private readonly Dictionary<Beat, List<Func<object, IEnumerator>>> handlers =
         new Dictionary<Beat, List<Func<object, IEnumerator>>>();
@@ -107,10 +106,10 @@ public class BattleDirector : MonoBehaviour
      * 節目に、演出を登録する。コルーチンで、終わったら戻る。
      * 同じ節目に複数登録すると、同時に再生仕手、全部が終わるまで待つ。
      */
-    public void Register(Beat beat,Func<object,IEnumerator> handler)
+    public void Register(Beat beat, Func<object, IEnumerator> handler)
     {
         if (handler == null) return;
-        if(!handlers.TryGetValue(beat,out var list))
+        if (!handlers.TryGetValue(beat, out var list))
         {
             list = new List<Func<object, IEnumerator>>();
             handlers[beat] = list;
@@ -118,7 +117,7 @@ public class BattleDirector : MonoBehaviour
         if (!list.Contains(handler)) list.Add(handler);
     }
 
-    public void Unregister(Beat beat,Func<object,IEnumerator> handler)
+    public void Unregister(Beat beat, Func<object, IEnumerator> handler)
     {
         if (handlers.TryGetValue(beat, out var list)) list.Remove(handler);
     }
@@ -126,13 +125,13 @@ public class BattleDirector : MonoBehaviour
     //再生。
 
     //節目を再生して、終わるまで待つ。登録がなければ、基底の秒数だけをまつ。
-    public IEnumerator Play(Beat beat,object data=null)
+    public IEnumerator Play(Beat beat, object data = null)
     {
         if (presentationScale <= 0f) yield break;
 
-        if(logBeats) Debug.Log($"[Beat]{beat}");
+        if (logBeats) Debug.Log($"[Beat]{beat}");
 
-        if(!handlers.TryGetValue(beat,out var list)||list.Count==0)
+        if (!handlers.TryGetValue(beat, out var list) || list.Count == 0)
         {
             yield return Wait(DefaultSeconds(beat));
             yield break;
@@ -140,25 +139,26 @@ public class BattleDirector : MonoBehaviour
 
         var copy = new List<Func<object, IEnumerator>>(list);
         int pending = copy.Count;
-        foreach(var handler in copy)
+        foreach (var handler in copy)
         {
             StartCoroutine(RunHandler(handler, data, () => pending--));
         }
 
         //全部が終わるまで待つ。終わらないときは、上限で先に進む。
         float elapsed = 0f;
-        while (pending > 0 && elapsed < maxBeatSeconds) 
+        while (pending > 0 && elapsed < maxBeatSeconds)
         {
             elapsed += Time.deltaTime;
             yield return null;
         }
-        if(pending>0)
+        if (pending > 0)
         {
             Debug.LogWarning($"[Director] 演出{beat}が{maxBeatSeconds}秒で終わらなかったので、先に進みます。");
         }
-;    }
+;
+    }
 
-    private IEnumerator RunHandler(Func<object,IEnumerator> handler,object data,Action done)
+    private IEnumerator RunHandler(Func<object, IEnumerator> handler, object data, Action done)
     {
         IEnumerator routine = handler(data);
         if (routine != null) yield return routine;
@@ -171,7 +171,7 @@ public class BattleDirector : MonoBehaviour
     {
         switch (beat)
         {
-            case Beat.OrbLanded:return 0.2f;
+            case Beat.OrbLanded: return 0.2f;
             case Beat.DamageTally: return 0.5f;
             case Beat.HitEnemy: return 0.4f;
             case Beat.EnemyDefeated: return 0.5f;
@@ -186,6 +186,7 @@ public class BattleDirector : MonoBehaviour
             case Beat.EnemySummon: return 0.5f;
             case Beat.PlayerHit: return 0.5f;
             case Beat.GameOver: return 2.0f;
+            case Beat.PlayerAttack: return 0f;
             default: return 0.3f;
         }
     }

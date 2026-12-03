@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 //オーブの特殊効果の種類。
@@ -18,7 +16,7 @@ public class OrbData : ScriptableObject
     public string orbName; //玉の名前。
     [Tooltip("威力。倍率は 威力/基準値")]
     public int power = 10; //威力。
-    public OrbEffectType effectType= OrbEffectType.None; //特殊効果の種類。
+    public OrbEffectType effectType = OrbEffectType.None; //特殊効果の種類。
 
     [Header("物理の比率")]
     public float sizeRatio = 1f; //サイズの比率。1が基準。

@@ -1,6 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -38,7 +36,7 @@ public class Player : MonoBehaviour
         CurrentHp = Mathf.Max(0, CurrentHp - amount);
         OnHpChanged?.Invoke(CurrentHp, MaxHp);
 
-        if(IsDead)
+        if (IsDead)
         {
             OnDied?.Invoke();
         }

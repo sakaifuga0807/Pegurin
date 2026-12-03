@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 //行動予告に表示する行動の種類。
@@ -17,7 +15,7 @@ public readonly struct EnemyIntent
     public readonly EnemyIntentType Type;
     public readonly int Value;
 
-    public EnemyIntent(EnemyIntentType type,int value=0)
+    public EnemyIntent(EnemyIntentType type, int value = 0)
     {
         Type = type;
         Value = value;

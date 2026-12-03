@@ -1,6 +1,4 @@
 using System.Collections;
-using System.Linq.Expressions;
-using NUnit.Framework;
 using UnityEngine;
 
 //敵のターン:手前の敵から一体ずつ、射程内なら行動、射程外なら移動。
