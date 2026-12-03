@@ -3274,6 +3274,9 @@ MonoBehaviour:
   hpBarViews:
   - {fileID: 1684936248}
   - {fileID: 585212626}
+  hpTextViews:
+  - {fileID: 712588339}
+  - {fileID: 110819277}
   logCards: 1
 --- !u!4 &2111475246
 Transform:
