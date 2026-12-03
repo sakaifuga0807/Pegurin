@@ -21,6 +21,9 @@ public class EnemyLaneView : MonoBehaviour
     [Header("敵HPバー")]
     [SerializeField] private EnemyHPBarView[] hpBarViews;
 
+    [Header("敵HP数値")]
+    [SerializeField] private EnemyHPText[] hpTextViews;
+
 
     [Header("確認用")]
     [SerializeField] private bool logCards = false;
@@ -173,7 +176,35 @@ public class EnemyLaneView : MonoBehaviour
             if (i < enemies.Count)
             {
                 Enemy enemy = enemies[i];
-                hpBarViews[i].SetEnemy(enemy, cards[enemy].transform);
+
+                hpBarViews[i].SetEnemy(
+                    enemy,
+                    cards[enemy].transform
+                );
+            }
+            else
+            {
+                hpBarViews[i].SetEnemy(null, null);
+            }
+        }
+
+        // HPTextの登録
+        for (int i = 0; i < hpTextViews.Length; i++)
+        {
+            if (hpTextViews[i] == null) continue;
+
+            if (i < enemies.Count)
+            {
+                Enemy enemy = enemies[i];
+
+                hpTextViews[i].SetEnemy(
+                    enemy,
+                    cards[enemy].transform
+                );
+            }
+            else
+            {
+                hpTextViews[i].SetEnemy(null, null);
             }
         }
     }
