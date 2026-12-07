@@ -9,6 +9,7 @@ public class EnemyHPBarView : MonoBehaviour
     private Transform enemyTransform;
     private int previousHp = -1;
 
+    // “G‚Ì‰æ‘œEƒ‚ƒfƒ‹‚ğæ“¾
     private Renderer[] enemyRenderers;
 
     [SerializeField] private Vector3 offset = new Vector3(0f, 0f, 0f);
@@ -16,22 +17,9 @@ public class EnemyHPBarView : MonoBehaviour
     // •‚¢HP”wŒi‰æ‘œ
     [SerializeField] private Transform backgroundTransform;
 
-    // ”wŒi‚ÆÔ‚¢HPƒo[‚ÌˆÊ’uŠÖŒW
-    private Vector3 backgroundOffset;
-
     private void Awake()
     {
         originalScale = transform.localScale;
-
-        if (backgroundTransform != null)
-        {
-            // •‚¢”wŒi‚ğÔ‚¢HPƒo[‚Ìe‚©‚çØ‚è—£‚·
-            backgroundTransform.SetParent(transform.parent, true);
-
-            // Œ³‚ÌˆÊ’uŠÖŒW‚ğ•Û‘¶
-            backgroundOffset =
-                backgroundTransform.position - transform.position;
-        }
     }
 
     // Enemy‚Æ’Ç]æ‚ğ“o˜^
@@ -40,7 +28,7 @@ public class EnemyHPBarView : MonoBehaviour
         enemy = target;
         enemyTransform = targetTransform;
 
-        // “G‚ª‚¢‚È‚¢ê‡
+        // “G‚ª‚¢‚È‚¢ê‡‚ÍHPƒo[‚Æ”wŒi‚ğ”ñ•\¦
         if (enemy == null)
         {
             gameObject.SetActive(false);
@@ -65,7 +53,6 @@ public class EnemyHPBarView : MonoBehaviour
         }
 
         previousHp = enemy.CurrentHp;
-
         UpdateHpBar(enemy.CurrentHp, enemy.Data.MaxHp);
     }
 
@@ -90,12 +77,11 @@ public class EnemyHPBarView : MonoBehaviour
         if (previousHp != enemy.CurrentHp)
         {
             previousHp = enemy.CurrentHp;
-
             UpdateHpBar(enemy.CurrentHp, enemy.Data.MaxHp);
         }
     }
 
-    // Ô‚¢HPƒQ[ƒW‚¾‚¯‚ğXV
+    // Ô‚¢HPƒQ[ƒW‚ğXV
     private void UpdateHpBar(int currentHp, int maxHp)
     {
         if (maxHp <= 0) return;
@@ -103,7 +89,6 @@ public class EnemyHPBarView : MonoBehaviour
         float ratio = Mathf.Clamp01((float)currentHp / maxHp);
 
         Vector3 scale = originalScale;
-
         scale.x = originalScale.x * ratio;
 
         transform.localScale = scale;
@@ -121,11 +106,10 @@ public class EnemyHPBarView : MonoBehaviour
         // Ô‚¢HPƒQ[ƒW‚ğ’Ç]
         transform.position = targetPosition;
 
-        // •‚¢”wŒi‚à“¯‚¶ˆÊ’uŠÖŒW‚Å’Ç]
+        // •‚¢”wŒi‰æ‘œ‚à’Ç]
         if (backgroundTransform != null)
         {
-            backgroundTransform.position =
-                targetPosition + backgroundOffset;
+            backgroundTransform.position = targetPosition;
         }
     }
 }
