@@ -19,3 +19,5 @@ MonoBehaviour:
   gravityRatio: 1
   bounceRatio: 1
   orbPrefab: {fileID: 0}
+  icon: {fileID: 0}
+  description: "\u57FA\u672C\u306E\u30AA\u30FC\u30D6\u3002\u5A01\u529B10"

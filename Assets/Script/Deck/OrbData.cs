@@ -25,5 +25,8 @@ public class OrbData : ScriptableObject
 
     [Header("見た目")]
     public GameObject orbPrefab; //玉のプレハブ。
+
+    public Sprite icon;                     //報酬画面に出す画像。
+    [TextArea] public string description;   //報酬画面に出す説明文。
 }
 
