@@ -8,9 +8,11 @@ public abstract class PassiveEffect : ScriptableObject
 {
     [SerializeField] private string passiveName;
     [SerializeField] private Sprite icon;
+    [SerializeField, TextArea] private string description;
 
     public string PassiveName => passiveName;
-    public Sprite Icon=>icon;
+    public Sprite Icon => icon;
+    public string Description => description;
 
     //スパイク:通常ペグの基礎ダメージを変える。クリティカル・リフレッシュには使わない。
     public virtual int ModifyNormalPegDamage(int baseDamage) => baseDamage;

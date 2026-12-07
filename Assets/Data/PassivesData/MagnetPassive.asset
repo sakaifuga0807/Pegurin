@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MagnetPassive
   passiveName: "\u30DE\u30B0\u30CD\u30C3\u30C8"
   icon: {fileID: 0}
+  description: "\u843D\u4E0B\u30BE\u30FC\u30F3\u306E\u624B\u524D\u3067\u30011\u56DE\u3060\u3051\u4E0A\u5411\u304D\u306E\u529B\u3092\u53D7\u3051\u308B"

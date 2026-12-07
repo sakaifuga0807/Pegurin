@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SafetyNetPassive
   passiveName: "\u5B89\u5168\u30CD\u30C3\u30C8"
   icon: {fileID: 0}
+  description: "1\u30BF\u30FC\u30F3\u306B1\u56DE\u3001\u843D\u4E0B\u3057\u305F\u30AA\u30FC\u30D6\u3092\u8DF3\u306D\u8FD4\u3059"

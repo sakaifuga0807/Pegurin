@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpikePassive
   passiveName: "\u30B9\u30D1\u30A4\u30AF"
   icon: {fileID: 0}
+  description: "\u901A\u5E38\u30DA\u30B0\u306E\u57FA\u790E\u30C0\u30E1\u30FC\u30B8\u304C+5\u3055\u308C\u308B\uFF0810\u219215\uFF09"
