@@ -6,6 +6,8 @@ public class RefreshBlastPassive:PassiveEffect
 {
     public override void OnRefreshPegTriggered(BattleContext context)
     {
+        RefreshBlastEffect.Play();
+
         //î{ó¶ÇÕä|ÇØÇ»Ç¢ÅB
         context.EnemyLane.ApplyDamageToAll(GameConstants.RefreshBlastDamage);
     }

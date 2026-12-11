@@ -29,7 +29,7 @@ public class BossWarningEffect : MonoBehaviour
     [Header("タイミング(秒)")]
     [SerializeField] private float durationMultiplier = 2.0f; //全体の時間倍率
     [SerializeField] private float overlayFadeIn = 0.3f;    //テープが現れるまで
-    [SerializeField] private int flashCount = 3;            //WARNINGの点滅の回数
+    [SerializeField] private int flashCount = 4;            //WARNINGの点滅の回数
     [SerializeField] private float flashFadeIn = 0.2f;      //点滅:現れるまで
     [SerializeField] private float flashHold = 0.25f;       //点滅:表示しておく時間
     [SerializeField] private float flashFadeOut = 0.2f;     //点滅:消えるまで
