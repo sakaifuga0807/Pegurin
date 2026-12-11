@@ -20,6 +20,7 @@ public class EnemyLaneView : MonoBehaviour
 
     [Header("敵HPバー")]
     [SerializeField] private EnemyHPBarView[] hpBarViews;
+    [SerializeField] private EnemyHPText[] hpTextViews;
 
 
     [Header("確認用")]
@@ -107,6 +108,7 @@ public class EnemyLaneView : MonoBehaviour
 
         RefreshAll();
         BindHpBars(current);
+        BindHpTexts(current);
     }
 
     private EnemyCardView CreateCard(Enemy enemy)
@@ -178,6 +180,27 @@ public class EnemyLaneView : MonoBehaviour
         }
     }
 
+    private void BindHpTexts(List<Enemy> enemies)
+    {
+        for (int i = 0; i < hpTextViews.Length; i++)
+        {
+            if (hpTextViews[i] == null) continue;
+
+            if (i < enemies.Count &&
+                cards.TryGetValue(enemies[i], out var card) &&
+                card != null)
+            {
+                hpTextViews[i].SetEnemy(
+                    enemies[i],
+                    card.transform
+                );
+            }
+            else
+            {
+                hpTextViews[i].SetEnemy(null, null);
+            }
+        }
+    }
 
     //Sceneビューに、マスの位置を可視化。
     private void OnDrawGizmos()

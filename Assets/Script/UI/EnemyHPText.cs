@@ -1,4 +1,5 @@
 
+using TMPro;
 using UnityEngine;
 
 public class EnemyHPText : MonoBehaviour
@@ -6,92 +7,79 @@ public class EnemyHPText : MonoBehaviour
     private Enemy enemy;
     private Transform enemyTransform;
 
-    [SerializeField] private Vector3 offset = new Vector3(0f, 1.2f, 0f);
+    [Header("表示設定")]
+    [SerializeField] private TMP_Text hpText;
+    [SerializeField] private Canvas targetCanvas;
 
-    // Enemyと追従先を登録
+    [SerializeField]
+    private Vector3 offset = new Vector3(0f, 1.3f, 0f);
+
     public void SetEnemy(Enemy target, Transform targetTransform)
     {
         enemy = target;
         enemyTransform = targetTransform;
 
-        if (enemy == null) return;
+        bool hasTarget = enemy != null && enemyTransform != null;
 
-        gameObject.SetActive(true);
+        if (hpText != null)
+        {
+            hpText.text = "";
+            hpText.gameObject.SetActive(hasTarget);
+        }
+
+        gameObject.SetActive(hasTarget);
+
+        if (hasTarget)
+        {
+            UpdateHpPosition();
+            UpdateHpText();
+        }
     }
-
     private void LateUpdate()
     {
-        if (enemy == null || enemyTransform == null) return;
-
-        // 敵が倒されたら数値を非表示
+    
+        if (enemy == null || enemyTransform == null || targetCanvas == null || hpText == null)
+            return;
+        // 敵のHPが0以下なら表示を消す
         if (enemy.CurrentHp <= 0)
         {
+            hpText.gameObject.SetActive(false);
             return;
         }
 
-        // HPバーと同じ敵の位置を取得
-        Vector3 targetPosition = enemyTransform.position + offset;
+        hpText.gameObject.SetActive(true);
 
-        // HPバーと同じ高さ調整を適用
-        targetPosition.y += enemy.Data.HpBarOffsetY;
-
-        // 数値を敵に追従
-        transform.position = targetPosition;
+        UpdateHpPosition();
+        UpdateHpText();
     }
 
-    private void OnGUI()
+    private void UpdateHpPosition()
     {
-        if (enemy == null || enemy.Data == null) return;
-        if (enemy.CurrentHp <= 0) return;
+        Vector3 worldPosition = enemyTransform.position + offset;
+        worldPosition.y += enemy.Data.HpBarOffsetY;
 
-        Camera cam = Camera.main;
-        if (cam == null) return;
+        // ワールド座標からスクリーン座標へ変換
+        Vector3 screenPosition =
+            Camera.main.WorldToScreenPoint(worldPosition);
 
-        // ワールド座標を画面座標に変換
-        Vector3 screenPos = cam.WorldToScreenPoint(transform.position);
+        // スクリーン座標からCanvas内の座標へ変換
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            targetCanvas.transform as RectTransform,
+            screenPosition,
+            null,
+            out Vector2 localPosition
+        );
 
-        if (screenPos.z < 0) return;
+        // Canvas内のTextMeshPro本体を移動させる
+        hpText.rectTransform.localPosition = localPosition;
+    }
 
-        float x = screenPos.x;
-        float y = Screen.height - screenPos.y;
+    private void UpdateHpText()
+    {
+        if (hpText == null || enemy == null || enemy.Data == null)
+            return;
 
-        GUIStyle style = new GUIStyle();
-        style.fontSize = 25;
-        style.fontStyle = FontStyle.Bold;
-        style.normal.textColor = Color.white;
-        style.alignment = TextAnchor.MiddleCenter;
-
-        // HP表示文字列
-        string hpText = enemy.CurrentHp + " / " + enemy.Data.MaxHp;
-
-
-        // 黒い縁取り
-        GUIStyle outlineStyle = new GUIStyle(style);
-        outlineStyle.normal.textColor = Color.black;
-
-        // 黒い縁取りを太くする
-        for (int dx = -2; dx <= 2; dx++)
-        {
-            for (int dy = -2; dy <= 2; dy++)
-            {
-                if (dx == 0 && dy == 0) continue;
-
-                GUI.Label(
-                    new Rect(x - 50 + dx, y - 15 + dy, 100, 30),
-                    hpText,
-                    outlineStyle
-                );
-            }
-        }
-
-        // 白い文字を少し重ねて太くする
-        GUI.Label(new Rect(x - 51, y - 15, 100, 30), hpText, style);
-        GUI.Label(new Rect(x - 49, y - 15, 100, 30), hpText, style);
-        GUI.Label(new Rect(x - 50, y - 16, 100, 30), hpText, style);
-        GUI.Label(new Rect(x - 50, y - 14, 100, 30), hpText, style);
-
-        // 中央に白い文字を表示
-        GUI.Label(new Rect(x - 50, y - 15, 100, 30), hpText, style);
-
+        hpText.text =
+            $"{enemy.CurrentHp} / {enemy.Data.MaxHp}";
     }
 }
