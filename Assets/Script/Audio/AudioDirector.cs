@@ -69,6 +69,8 @@ public class AudioDirector : MonoBehaviour
 
     private void Awake()
     {
+        GameSettings.LoadVolumes(ref masterVolume, ref bgmVolume, ref seVolume);
+
         //SEの表を作る。
         if (bank != null)
         {
