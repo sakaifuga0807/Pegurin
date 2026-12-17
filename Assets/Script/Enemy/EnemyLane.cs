@@ -74,6 +74,16 @@ public class EnemyLane
         return 0;
     }
 
+    //指定した敵世織手前より手前の空きマスのうち、一番プレイヤーに近いマス。
+    public int FindEmptyCellInFrontOf(Enemy enemy)
+    {
+        for (int cell = 1; cell < enemy.CurrentCell; cell++)
+        {
+            if (IsCellEmpty(cell)) return cell;
+        }
+        return 0;
+    }
+
     //手前の敵リストをコピーして返す。
     public List<Enemy> GetEnemiesFrontToBack()
     {

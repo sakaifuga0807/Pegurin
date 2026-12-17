@@ -33,4 +33,15 @@ public abstract class EnemyAction : ScriptableObject
 
     //実行用。プレイヤーに与えるダメージを返す。
     public abstract int Execute(Enemy self, EnemyLane lane);
+
+    public virtual bool CanActOutOfRange(Enemy self, EnemyLane lane)
+    {
+        return false;
+    }
+
+    //演出が終わった後に呼ぶ。
+    public virtual void AfterBeat(Enemy self, EnemyLane lane)
+    {
+
+    }
 }
