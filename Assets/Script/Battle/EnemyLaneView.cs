@@ -48,6 +48,7 @@ public class EnemyLaneView : MonoBehaviour
         director.Register(Beat.HitEnemy, OnHitEnemyBeat);
         director.Register(Beat.EnemyDefeated, OnEnemyDefeatedBeat);
         director.Register(Beat.EnemyCharge, OnEnemyChargeBeat);
+        director.Register(Beat.EnemySummon, OnEnemySummonBeat);
     }
 
     private void OnDestroy()
@@ -64,6 +65,7 @@ public class EnemyLaneView : MonoBehaviour
             director.Unregister(Beat.HitEnemy, OnHitEnemyBeat);
             director.Unregister(Beat.EnemyDefeated, OnEnemyDefeatedBeat);
             director.Unregister(Beat.EnemyCharge, OnEnemyChargeBeat);
+            director.Unregister(Beat.EnemySummon, OnEnemySummonBeat);
         }
     }
 
@@ -260,5 +262,17 @@ public class EnemyLaneView : MonoBehaviour
             card.SetTrigger("Charge");
         }
         yield return BattleDirector.Instance.Wait(0.5f);
+    }
+
+    private IEnumerator OnEnemySummonBeat(object data)
+    {
+        if (data is EnemyActionBeat beat)
+        {
+            bool found = cards.TryGetValue(beat.Enemy, out var card) && card != null;
+            string trigger = found && card.HasTrigger("Summon") ? "Summon" : "Charge";
+            Debug.Log($"[召喚演出]{beat.Enemy.Data.EnemyName}(マス{beat.Enemy.CurrentCell})カードあり={found},トリガー={trigger}");
+            if (found) card.SetTrigger(trigger);
+        }
+        yield return BattleDirector.Instance.Wait(0.6f);
     }
 }

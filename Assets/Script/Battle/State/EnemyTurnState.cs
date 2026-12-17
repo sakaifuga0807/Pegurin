@@ -24,7 +24,7 @@ public class EnemyTurnState : IBattleState
 
         foreach (var enemy in enemies)
         {
-            if (enemy.IsInRange)
+            if (EnemyIntentCalculator.WillAct(enemy, lane))
             {
                 //射程内:行動する。行動パターンを1つ進める。
                 var action = enemy.CurrentAction;
@@ -43,6 +43,7 @@ public class EnemyTurnState : IBattleState
 
                 yield return director.Play(BeatFor(intent.Type), new EnemyActionBeat(enemy, intent, damage));
                 if (stateMachine.CurrentState != this) yield break;
+                action.AfterBeat(enemy, lane);
             }
             else
             {

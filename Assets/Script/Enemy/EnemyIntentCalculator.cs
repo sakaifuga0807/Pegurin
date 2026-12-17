@@ -52,11 +52,19 @@ public readonly struct EnemyPreview
 //予告ダメージの計算。
 public static class EnemyIntentCalculator
 {
+    //この敵は、次の敵のターンに行動するか。
+    public static bool WillAct(Enemy enemy, EnemyLane lane)
+    {
+        if (enemy.IsInRange) return true;
+        var action = enemy.CurrentAction;
+        return action != null && action.CanActOutOfRange(enemy, lane);
+    }
+
     //敵一体の予告。
     public static EnemyPreview GetPreview(Enemy enemy, EnemyLane lane)
     {
         //前のマスに敵がいれば待機。
-        if (!enemy.IsInRange)
+        if (!WillAct(enemy, lane))
         {
             if (lane.IsBlockedAhead(enemy))
             {

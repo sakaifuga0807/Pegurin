@@ -30,6 +30,16 @@ public class EnemyCardView : MonoBehaviour
         }
     }
 
+    public bool HasTrigger(string triggerName)
+    {
+        if (modelAnimator == null || string.IsNullOrEmpty(triggerName)) return false;
+        foreach (var parameter in modelAnimator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Trigger && parameter.name == triggerName) return true;
+        }
+        return false;
+    }
+
     //生成直後に一回呼ぶ。
     public void Bind(Enemy enemy)
     {
