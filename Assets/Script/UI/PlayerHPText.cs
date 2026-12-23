@@ -24,21 +24,20 @@ public class PlayerHPText : MonoBehaviour
         }
     }
 
+
     public void SetPlayer(Player target, Transform targetTransform)
     {
         player = target;
         playerTransform = targetTransform;
         lastHp = -1;
+        lastMaxHp = -1;
 
         bool hasTarget = player != null && playerTransform != null;
 
         if (hpText != null)
         {
-            hpText.text = "";
             hpText.gameObject.SetActive(hasTarget);
         }
-
-        gameObject.SetActive(hasTarget);
 
         if (hasTarget)
         {
@@ -47,6 +46,7 @@ public class PlayerHPText : MonoBehaviour
         }
     }
 
+
     private void LateUpdate()
     {
         if (player == null || playerTransform == null || targetCanvas == null || hpText == null)
@@ -54,7 +54,7 @@ public class PlayerHPText : MonoBehaviour
 
         if (player.CurrentHp <= 0)
         {
-            hpText.gameObject.SetActive(false);
+            hpText.text = "0 / " + player.MaxHp;
             return;
         }
 
