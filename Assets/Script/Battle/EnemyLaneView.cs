@@ -18,9 +18,8 @@ public class EnemyLaneView : MonoBehaviour
     [Tooltip("敵が隣のマスへ移動する速さ")]
     [SerializeField] private float slideSpeed = 8f;
 
-    [Header("敵HPバー")]
-    [SerializeField] private EnemyHPBarView[] hpBarViews;
-    [SerializeField] private EnemyHPText[] hpTextViews;
+    [Header("敵HPバー(敵1体ごとに自動で作る)")]
+    [SerializeField] private EnemyHPBarStyle hpBarStyle = new EnemyHPBarStyle();
 
 
     [Header("確認用")]
@@ -28,6 +27,7 @@ public class EnemyLaneView : MonoBehaviour
 
 
     private readonly Dictionary<Enemy, EnemyCardView> cards = new Dictionary<Enemy, EnemyCardView>();
+    private readonly Dictionary<Enemy, EnemyHPBar> hpBars = new Dictionary<Enemy, EnemyHPBar>();
     private EnemyLane lane;
 
     private void Start()
@@ -48,7 +48,6 @@ public class EnemyLaneView : MonoBehaviour
         director.Register(Beat.HitEnemy, OnHitEnemyBeat);
         director.Register(Beat.EnemyDefeated, OnEnemyDefeatedBeat);
         director.Register(Beat.EnemyCharge, OnEnemyChargeBeat);
-        director.Register(Beat.EnemySummon, OnEnemySummonBeat);
     }
 
     private void OnDestroy()
@@ -65,7 +64,6 @@ public class EnemyLaneView : MonoBehaviour
             director.Unregister(Beat.HitEnemy, OnHitEnemyBeat);
             director.Unregister(Beat.EnemyDefeated, OnEnemyDefeatedBeat);
             director.Unregister(Beat.EnemyCharge, OnEnemyChargeBeat);
-            director.Unregister(Beat.EnemySummon, OnEnemySummonBeat);
         }
     }
 
@@ -96,6 +94,7 @@ public class EnemyLaneView : MonoBehaviour
         {
             if (cards[enemy] != null) Destroy(cards[enemy].gameObject);
             cards.Remove(enemy);
+            hpBars.Remove(enemy);
         }
 
         //新しい敵の見た目を、そのマスの位置に作る。
@@ -106,11 +105,12 @@ public class EnemyLaneView : MonoBehaviour
             var card = CreateCard(enemy);
             card.transform.position = CellPosition(enemy.CurrentCell);
             cards[enemy] = card;
+
+            //HPバーはカードの子として作る。カードが消えれば一緒に消える。
+            hpBars[enemy] = EnemyHPBar.Create(card.transform, enemy, hpBarStyle);
         }
 
         RefreshAll();
-        BindHpBars(current);
-        BindHpTexts(current);
     }
 
     private EnemyCardView CreateCard(Enemy enemy)
@@ -168,42 +168,6 @@ public class EnemyLaneView : MonoBehaviour
         }
     }
 
-    private void BindHpBars(List<Enemy> enemies)
-    {
-        for (int i = 0; i < hpBarViews.Length; i++)
-        {
-            if (hpBarViews[i] == null) continue;
-
-            if (i < enemies.Count)
-            {
-                Enemy enemy = enemies[i];
-                hpBarViews[i].SetEnemy(enemy, cards[enemy].transform);
-            }
-        }
-    }
-
-    private void BindHpTexts(List<Enemy> enemies)
-    {
-        for (int i = 0; i < hpTextViews.Length; i++)
-        {
-            if (hpTextViews[i] == null) continue;
-
-            if (i < enemies.Count &&
-                cards.TryGetValue(enemies[i], out var card) &&
-                card != null)
-            {
-                hpTextViews[i].SetEnemy(
-                    enemies[i],
-                    card.transform
-                );
-            }
-            else
-            {
-                hpTextViews[i].SetEnemy(null, null);
-            }
-        }
-    }
-
     //Sceneビューに、マスの位置を可視化。
     private void OnDrawGizmos()
     {
@@ -244,6 +208,21 @@ public class EnemyLaneView : MonoBehaviour
             card.SetTrigger("Hit");
         }
         yield return BattleDirector.Instance.Wait(0.25f);
+
+        //HPゲージが減り終わるまで待つ。
+        if (data is HitEnemyBeat hit)
+        {
+            yield return WaitForHpBar(hit.Target);
+        }
+    }
+
+    //その敵のHPゲージが動き終わるまで待つ。バーがなければ待たない。
+    private IEnumerator WaitForHpBar(Enemy enemy)
+    {
+        while (enemy != null && hpBars.TryGetValue(enemy, out var bar) && bar != null && bar.IsDraining)
+        {
+            yield return null;
+        }
     }
 
     private IEnumerator OnEnemyDefeatedBeat(object data)
@@ -262,17 +241,5 @@ public class EnemyLaneView : MonoBehaviour
             card.SetTrigger("Charge");
         }
         yield return BattleDirector.Instance.Wait(0.5f);
-    }
-
-    private IEnumerator OnEnemySummonBeat(object data)
-    {
-        if (data is EnemyActionBeat beat)
-        {
-            bool found = cards.TryGetValue(beat.Enemy, out var card) && card != null;
-            string trigger = found && card.HasTrigger("Summon") ? "Summon" : "Charge";
-            Debug.Log($"[召喚演出]{beat.Enemy.Data.EnemyName}(マス{beat.Enemy.CurrentCell})カードあり={found},トリガー={trigger}");
-            if (found) card.SetTrigger(trigger);
-        }
-        yield return BattleDirector.Instance.Wait(0.6f);
     }
 }
