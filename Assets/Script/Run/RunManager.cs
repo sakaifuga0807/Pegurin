@@ -335,23 +335,29 @@ public class RunManager : MonoBehaviour
     //ゲームオーバー。
     private void HandlePlayerDied()
     {
+        Debug.Log("プレイヤー死亡処理が呼ばれた！");
+
         if (Phase == RunPhase.GameOver || Phase == RunPhase.Title)
         {
             return;
         }
 
         Phase = RunPhase.GameOver;
+
+        // ゲームオーバー演出を先に再生
         BattleDirector.Instance.Run(GameOverRoutine());
     }
 
     private IEnumerator GameOverRoutine()
     {
         SE.Play(SeCue.GameOver);
+
         yield return BattleDirector.Instance.Play(Beat.GameOver);
 
         Debug.Log("ゲームオーバー");
         OnRunGameOver?.Invoke();
     }
+
 
     // ---- 【確認用】ステージの切り替えなど（パネルから呼ぶ） ----
 
