@@ -362,6 +362,12 @@ public class RunManager : MonoBehaviour
         return (index >= 0 && index < stages.Count) ? stages[index].stageName : "";
     }
 
+    //指定した番号のステージがボスかどうか。
+    public bool IsBossStageAt(int index)
+    {
+        return index>=0&&index<stages.Count&&stages[index].isBoss;
+    }
+
     //指定したステージ（0がステージ1）から始める。本番と同じ準備（敵、デッキ、ペグ、BGM）を通る。
     //keepProgress が true なら、HP・デッキ・パッシブを引き継ぐ。false なら、最初の状態に戻す。
     public void DebugJumpToStage(int index, bool keepProgress)

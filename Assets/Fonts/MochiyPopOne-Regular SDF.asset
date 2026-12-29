@@ -286,6 +286,8 @@ MonoBehaviour:
       m_LigatureGlyphID: 15564
     - m_ComponentGlyphIDs: e3370000b13c0000
       m_LigatureGlyphID: 14308
+    - m_ComponentGlyphIDs: 1f380000b13c0000
+      m_LigatureGlyphID: 15591
     m_GlyphPairAdjustmentRecords: []
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []

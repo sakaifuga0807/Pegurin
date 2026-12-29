@@ -1,0 +1,9 @@
+.git
+Library
+Temp
+obj
+Logs
+UserSettings
+.vs
+*.csproj
+*.sln

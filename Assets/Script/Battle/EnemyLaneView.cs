@@ -146,6 +146,17 @@ public class EnemyLaneView : MonoBehaviour
         return false;
     }
 
+    //敵カードのTransformを返す。演出用。
+
+    public Transform GetCardTransform(Enemy enemy)
+    {
+        if(enemy!=null&&cards.TryGetValue(enemy,out var card)&&card!=null)
+        {
+            return card.transform;
+        }
+        return null;
+    }
+
     //全カードの表示を更新する。
     private void RefreshAll()
     {
