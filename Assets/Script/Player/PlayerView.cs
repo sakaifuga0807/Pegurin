@@ -27,6 +27,12 @@ public class PlayerView : MonoBehaviour
     [Tooltip("攻撃の動きを見せてから、ダメージを与えるまでの待ち時間")]
     [SerializeField] private float impactDelaySeconds = 0.3f;
 
+    [Header("走る演出")]
+    [Tooltip("弾みの高さ(ワールド単位)")]
+    [SerializeField] private float bounceHeight = 0.1f;
+    [Tooltip("1秒当たりの弾む回数")]
+    [SerializeField] private float bounceSpeed = 4f;
+
     [Header("飛び道具")]
     [Tooltip("飛ばすプレハブ。空なら飛ばさず待ち時間だけ")]
     [SerializeField] private GameObject projectilePrefab;
@@ -51,6 +57,10 @@ public class PlayerView : MonoBehaviour
     private bool dead;
     private Coroutine returnRoutine;
 
+    private Coroutine runRoutine;
+    private Vector3 runBasePosition;
+    private float runSpeedScale=1f;
+    private float runHeightScale=1f;
     private GameObject activeProjectile;
 
     private void Awake()
@@ -123,6 +133,7 @@ public class PlayerView : MonoBehaviour
 
     private void OnDied()
     {
+        EndRun();
         dead = true;
         StopReturn();
         PlayLoop(dieAnimation);
@@ -185,6 +196,7 @@ public class PlayerView : MonoBehaviour
     //やり直し、タイトルへ戻るなどで演出が止められたときに、飛んでいる最中のものを消す。
     private void OnDirectorCancelled()
     {
+        EndRun();
         if (activeProjectile != null)
         {
             Destroy(activeProjectile);
@@ -194,6 +206,7 @@ public class PlayerView : MonoBehaviour
 
     private void OnCleared()
     {
+        EndRun();
         StopReturn();
         PlayLoop(victoryAnimation);
     }
@@ -201,6 +214,7 @@ public class PlayerView : MonoBehaviour
     //ラン開始、タイトルへ戻った時に待機状態に戻す。
     private void OnReset()
     {
+        EndRun();
         dead = false;
         lastHp = -1;
         StopReturn();
@@ -240,6 +254,41 @@ public class PlayerView : MonoBehaviour
         }
     }
 
+    //走る演出の開始。体を弾ませる。
+    public void BeginRun(float speedScale=1f,float heightScale=1f)
+    {
+        if (dead) return;
+        runSpeedScale=speedScale;
+        runHeightScale=heightScale;
+        StopReturn();
+        EndRun();
+        runBasePosition = transform.localPosition;
+        PlayLoop(idleAnimation);
+        runRoutine = StartCoroutine(BounceRoutine());
+    }
+
+    //走る演出の終了。位置をもとに戻して待機に戻す。
+    public void EndRun()
+    {
+        if (runRoutine == null) return;
+        StopCoroutine(runRoutine);
+        runRoutine = null;
+        transform.localPosition = runBasePosition;
+        if (!dead) PlayLoop(idleAnimation);
+    }
+
+    private IEnumerator BounceRoutine()
+    {
+        float t = 0f;
+        while (true)
+        {
+            t += Time.deltaTime * bounceSpeed*runSpeedScale;
+            float y = Mathf.Abs(Mathf.Sin(t * Mathf.PI)) * bounceHeight*runHeightScale;
+            transform.localPosition = runBasePosition + new Vector3(0f, y, 0f);
+            yield return null;
+        }
+    }
+
     //Animatorの状態を、名前で再生する。
     private void PlayAnimation(string animName, bool loop)
     {
@@ -255,4 +304,6 @@ public class PlayerView : MonoBehaviour
     [ContextMenu("テスト:ダメージ")] private void TestHit() { PlayOneShot(hitAnimation); }
     [ContextMenu("テスト:やられ")] private void TesDie() { OnDied(); }
     [ContextMenu("テスト:勝利")] private void TestVictory() { OnCleared(); }
+    [ContextMenu("テスト:走る開始")] private void TestRunBegin() { BeginRun(); }
+    [ContextMenu("テスト:走る終了")] private void TestRunEnd() { EndRun(); }
 }
